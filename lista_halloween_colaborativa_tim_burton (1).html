@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Lista Halloween — Colaborativa (Tim Burton)</title>
+<style>
+  :root{
+    --bg:#0b0c10;--bg2:#0e0f14;--ink:#e6e6e8;--muted:#9aa0a6;
+    --accent:#b18cff;--accent2:#4fd1c5;--card:#14151c;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;color:var(--ink);
+    background:
+      radial-gradient(1200px 400px at -10% -10%, rgba(177,140,255,.12), transparent 60%),
+      radial-gradient(900px 500px at 110% 110%, rgba(79,209,197,.10), transparent 60%),
+      linear-gradient(135deg, var(--bg), var(--bg2));
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Noto Sans, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display:grid; grid-template-rows:auto 1fr auto;
+  }
+  header{padding:calc(env(safe-area-inset-top) + 14px) 16px 6px; text-align:center; position:relative; overflow:hidden;}
+  header::before, header::after{
+    content:""; position:absolute; inset:auto -40% -60% -40%; height:180%;
+    background-image: repeating-linear-gradient(25deg, rgba(255,255,255,.06), rgba(255,255,255,.06) 8px, transparent 8px, transparent 18px);
+    transform:skewY(-6deg); filter: blur(6px); pointer-events:none;
+  }
+  header::after{ inset:-60% -40% auto -40%; transform:skewY(6deg); opacity:.5; }
+  h1{margin:0; font-size:clamp(22px,7vw,44px); letter-spacing:.5px; color:var(--accent); text-shadow:0 2px 0 #000, 0 10px 30px rgba(177,140,255,.35);}
+  .subtitle{margin:6px 0 0; color:var(--muted); font-size:14px; text-wrap:balance;}
+  main{padding:10px 16px 16px;}
+  .card{
+    max-width:860px; margin:0 auto;
+    background: radial-gradient(600px 120px at 20% -40%, rgba(177,140,255,.12), transparent),
+               radial-gradient(600px 120px at 80% 140%, rgba(79,209,197,.10), transparent),
+               var(--card);
+    border:1px solid rgba(255,255,255,.08); border-radius:18px; padding:14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  }
+  .row{display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center;}
+  input[type=text]{padding:14px 16px; border-radius:12px; border:1px solid rgba(255,255,255,.10); background:#0f1016; color:var(--ink); font-size:18px; outline:none;}
+  input[type=text]::placeholder{color:#7d8290}
+  button{
+    border:1px solid rgba(177,140,255,.5);
+    background: linear-gradient(180deg, var(--accent), #8d6bff);
+    color:#0c0916; font-weight:800; font-size:16px; padding:14px 16px; border-radius:12px; min-width:110px; cursor:pointer; touch-action: manipulation;
+  }
+  .bar{display:grid; grid-template-columns: repeat(3,1fr); gap:8px; margin-top:10px}
+  .bar button{
+    background:#1a1b25; color:var(--ink);
+    border:1px solid rgba(255,255,255,.10);
+    box-shadow: inset 0 0 0 1px rgba(177,140,255,.15);
+  }
+  ul{list-style:none; padding:0; margin:12px 0 0}
+  li{
+    display:grid; grid-template-columns: 36px 1fr 42px;
+    align-items:center; gap:10px; padding:12px;
+    border-radius:12px; background: rgba(177,140,255,.07); border:1px solid rgba(255,255,255,.06);
+    position:relative; overflow:hidden;
+  }
+  li + li{margin-top:10px}
+  li::after{ content:""; position:absolute; inset:-40% -20% auto -20%; height:60%; background: radial-gradient(60% 60% at 50% 50%, rgba(79,209,197,.06), transparent); transform: rotate(2deg); pointer-events:none; }
+  li input[type=checkbox]{ width:22px; height:22px; accent-color: var(--accent); }
+  li span{ line-height:1.35; }
+  li.checked span{ text-decoration: line-through; color:#8b8f9b; }
+  .del{ background: transparent; border: none; color:#b0b0b6; font-size:22px; line-height:1; padding:6px;}
+  .hint{margin-top:10px; font-size:12px; color:var(--muted); text-align:center}
+  footer{ padding:8px 16px calc(env(safe-area-inset-bottom) + 10px) 16px; text-align:center; color:var(--muted); font-size:12px; }
+  .warn{ background:#3b1d1d; border:1px solid #ffb4b4; color:#ffdede; padding:8px; border-radius:10px; margin:8px 0; }
+  code{background:#232326; color:#f3f3f3; padding:2px 4px; border-radius:6px}
+  @media (hover:hover){ button:hover{ filter:brightness(1.05); } .del:hover{ color:#fff; } li:hover{ border-color: rgba(177,140,255,.25); } }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🎃 Lista Halloween — Colaborativa</h1>
+    <div class="subtitle">Todos pueden añadir, marcar o eliminar en tiempo real (iPhone y Android).</div>
+  </header>
+
+  <main>
+    <section class="card" role="region" aria-label="Lista estilo Tim Burton">
+      <div id="setup" class="warn">
+        <strong>Configurar Firebase:</strong> edite este archivo y pegue su <code>firebaseConfig</code> donde se indica. Luego súbalo a un hosting HTTPS (GitHub Pages, Netlify, Firebase Hosting) o comparta el enlace y usen “Abrir en Safari/Chrome” desde WhatsApp.
+        <ol style="margin:6px 0 0 18px">
+          <li>console.firebase.google.com → Cree proyecto.</li>
+          <li>Realtime Database → Cree base de datos (modo prueba para tests).</li>
+          <li>Agregar app web → copie el objeto <code>firebaseConfig</code>.</li>
+          <li>Péguelo abajo y guarde el archivo.</li>
+        </ol>
+      </div>
+
+      <div class="row">
+        <input id="new-item" type="text" placeholder="Añadir nuevo elemento…" autocomplete="off" inputmode="text">
+        <button id="add-btn" type="button" aria-label="Agregar">Agregar</button>
+      </div>
+
+      <div class="bar">
+        <button id="clear-checked" type="button">Eliminar marcados</button>
+        <button id="clear-all" type="button">Vaciar todo</button>
+        <button id="copy-link" type="button">Copiar enlace de esta lista</button>
+      </div>
+
+      <ul id="list" aria-live="polite"></ul>
+      <div class="hint">Consejo: Enter para añadir. Para otra lista, use la URL con <code>?id=nombre_lista</code>.</div>
+    </section>
+  </main>
+
+  <footer>Si el visor integrado limita funciones, usa “Abrir en Safari/Chrome”.</footer>
+
+  <!-- Firebase compat para máxima compatibilidad móvil -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script>
+    // === Pegue aquí su configuración pública de Firebase =====================
+    // Sustituya el objeto vacío por el firebaseConfig de su proyecto.
+    var firebaseConfig = {// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+import { getAnalytics } from "firebase/analytics";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyAnc88GZ6u8W1v8qWSQpMb4Lejv11bJsI0",
+  authDomain: "halloween-db42c.firebaseapp.com",
+  databaseURL: "https://halloween-db42c-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "halloween-db42c",
+  storageBucket: "halloween-db42c.firebasestorage.app",
+  messagingSenderId: "937658079035",
+  appId: "1:937658079035:web:2eec559e1bcac444b7891e",
+  measurementId: "G-XLMSYT4QY2"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const analytics = getAnalytics(app)
+}; 
+    // ========================================================================
+
+    if (firebaseConfig && firebaseConfig.apiKey) {
+      document.getElementById('setup').style.display = 'none';
+    }
+
+    var app, db;
+    try { app = firebase.initializeApp(firebaseConfig); db = firebase.database(); } catch(e) {}
+
+    // Lista seleccionada desde ?id=xxxxx (permite tener varias listas)
+    var params = new URLSearchParams(location.search);
+    var listId = params.get('id') || 'lista_halloween';
+
+    function listRef(){ return db.ref('listas/' + encodeURIComponent(listId) + '/items'); }
+
+    var listEl = document.getElementById('list');
+    var inputEl = document.getElementById('new-item');
+    var addBtn  = document.getElementById('add-btn');
+    var clearCheckedBtn = document.getElementById('clear-checked');
+    var clearAllBtn = document.getElementById('clear-all');
+    var linkBtn = document.getElementById('copy-link');
+
+    function render(items){
+      listEl.innerHTML = '';
+      if (!items) return;
+      Object.keys(items).forEach(function(id){
+        var it = items[id];
+        var li = document.createElement('li');
+        if (it.checked) li.classList.add('checked');
+
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!it.checked;
+        cb.addEventListener('change', function(){
+          db.ref('listas/'+encodeURIComponent(listId)+'/items/'+id).update({ checked: cb.checked });
+        }, {passive:true});
+
+        var span = document.createElement('span');
+        span.textContent = it.text || '';
+
+        var del = document.createElement('button');
+        del.className = 'del';
+        del.setAttribute('aria-label','Eliminar');
+        del.textContent = '✖';
+        del.addEventListener('click', function(){
+          db.ref('listas/'+encodeURIComponent(listId)+'/items/'+id).remove();
+        });
+
+        li.appendChild(cb); li.appendChild(span); li.appendChild(del);
+        listEl.appendChild(li);
+      });
+    }
+
+    function add(){
+      var text = (inputEl.value||'').trim();
+      if (!text || !db) return;
+      listRef().push({ text: text, checked: false });
+      inputEl.value=''; inputEl.focus();
+    }
+
+    // Eventos
+    addBtn.addEventListener('click', add);
+    inputEl.addEventListener('keydown', function(e){ if (e.key === 'Enter') add(); });
+
+    clearCheckedBtn.addEventListener('click', function(){
+      if (!db) return;
+      listRef().once('value').then(function(snap){
+        var val = snap.val() || {};
+        Object.keys(val).forEach(function(id){
+          if (val[id].checked) db.ref('listas/'+encodeURIComponent(listId)+'/items/'+id).remove();
+        });
+      });
+    });
+
+    clearAllBtn.addEventListener('click', function(){
+      if (!db) return;
+      if (confirm('¿Vaciar toda la lista?')) listRef().remove();
+    });
+
+    linkBtn.addEventListener('click', function(){
+      var base = location.origin ? (location.origin + location.pathname) : location.href.split('?')[0];
+      var url = base + '?id=' + encodeURIComponent(listId);
+      try { navigator.clipboard.writeText(url); linkBtn.textContent='Enlace copiado';
+        setTimeout(function(){ linkBtn.textContent='Copiar enlace de esta lista'; },1500);
+      } catch(e){ prompt('Copia este enlace:', url); }
+    });
+
+    if (db) listRef().on('value', function(snap){ render(snap.val()); });
+  </script>
+</body>
+</html>
